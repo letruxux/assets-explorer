@@ -1,7 +1,7 @@
 import { Asset, AssetFile, AssetPreview, parseId } from "@shared/types";
 import { BaseWebsite, WebsiteCallConfig } from "./base";
 import { TTLCache } from "@isaacs/ttlcache";
-import { makeMs } from "@lib/utils";
+import { getDownloadFilename, makeMs } from "@lib/utils";
 import * as kenneyApi from "@lib/websites-raw-api/kenney-api";
 import Fuse from "fuse.js";
 import { assetToAssetPreview } from "@shared/utils";
@@ -97,7 +97,34 @@ class KenneyWebsite extends BaseWebsite {
     if (avoidCache) return await kenneyApi.fetchKenneyAsset(slug).then(this._normalizeAsset);
 
     const assets = await this.getAllKenneyAssets();
-    return assets.find((asset) => parseId(asset.id).slug === slug)!;
+    const asset = assets.find((asset) => parseId(asset.id).slug === slug);
+    if (!asset) throw new Error("Huh... not found...");
+
+    const url = new URL(asset.page_url);
+
+    const html = await fetch(url).then((res) => res.text());
+
+    const match = html.match(/data-download-id=['"]([^'"]+)['"]/);
+    const downloadId = match?.[1] ?? null;
+
+    const assetUrl = await fetch("https://kenney.nl/download-link/" + downloadId, {
+      headers: {
+        accept: "*/*",
+        "cache-control": "no-cache",
+        pragma: "no-cache",
+        priority: "u=1, i",
+        Referer: asset.page_url
+      },
+      body: null,
+      method: "GET"
+    })
+      .then((e) => e.json())
+      .then((e) => (e as any).url);
+
+    asset.files = [
+      { direct_url: assetUrl, name: await getDownloadFilename(assetUrl), date: asset.updatedAt }
+    ];
+    return asset;
   }
 
   async fetchFeatured(): Promise<AssetPreview[]> {

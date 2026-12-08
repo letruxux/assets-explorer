@@ -107,6 +107,43 @@ export function guessAssetFilename(
   }
 }
 
+export async function getDownloadFilename(url: string) {
+  const controller = new AbortController();
+
+  const response = await fetch(url, {
+    method: "GET",
+    headers: { Range: "bytes=0-0" },
+    signal: controller.signal
+  });
+
+  const contentDisposition = response.headers.get("content-disposition") ?? "";
+  function getFilename(contentDisposition: string, url: string) {
+    if (contentDisposition) {
+      const filenameStar = contentDisposition.match(/filename\*\s*=\s*(?:UTF-8''|utf-8'')([^;]+)/i);
+
+      if (filenameStar) {
+        return decodeURIComponent(filenameStar[1].replace(/^["']|["']$/g, ""));
+      }
+
+      const filename = contentDisposition.match(/filename\s*=\s*"?([^";]+)"?/i);
+
+      if (filename) {
+        return filename[1];
+      }
+    }
+
+    const pathname = new URL(url, location.href).pathname;
+    const urlFilename = decodeURIComponent(pathname.split("/").pop() || "");
+
+    return urlFilename || "download";
+  }
+  const filename = getFilename(contentDisposition, url);
+
+  controller.abort();
+
+  return filename;
+}
+
 export async function buildResponseNotOkError(r: Response): Promise<Error> {
   const text = await r.text();
   const randomlyGeneratedFilename = `${Math.floor(Math.random() * 1000_000_000_000)}.html`;

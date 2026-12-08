@@ -35,14 +35,7 @@ function transformKenneyAsset(asset: any): KenneyAsset {
     ...asset,
     id: buildId("kenney.nl", asset.slug),
     _asset_source: "kenney.nl" as const,
-    downloads: [
-      {
-        date: asset._extracted.updatedAt,
-        name: asset.download_url.split("/").at(-1)!,
-        url: asset.download_url,
-        file_size: "N/A"
-      }
-    ]
+    downloads: []
   };
 }
 
