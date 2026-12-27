@@ -11,7 +11,7 @@ import ErrorFallback from "./components/error-page";
 import { ErrorBoundary } from "react-error-boundary";
 import { useInstalledFiles } from "./store/use-installed-files";
 import { useSettings } from "./store/use-settings";
-
+import "@fontsource-variable/dm-sans";
 declare global {
   interface String {
     toTitleCase(): string;
