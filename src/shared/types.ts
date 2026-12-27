@@ -81,6 +81,7 @@ export interface SettingsType {
   polyPizzaApiKey: string | null;
   showFeatured: boolean;
   showDebugInfo: boolean;
+  cropImagesInAssetCards: boolean;
 }
 
 export interface InstalledFile {

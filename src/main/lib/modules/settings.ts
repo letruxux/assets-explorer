@@ -65,5 +65,6 @@ export const DEFAULT_SETTINGS: SettingsType = {
   sketchfabApiKey: null,
   polyPizzaApiKey: null,
   showFeatured: true,
-  showDebugInfo: false
+  showDebugInfo: false,
+  cropImagesInAssetCards: true
 };

@@ -5,6 +5,7 @@ import { Link } from "react-router-dom";
 import { Folder } from "lucide-react";
 import { useInstalledFiles } from "@renderer/store/use-installed-files";
 import { AssetSourceBadge } from "./asset-source-icon";
+import { useSettings } from "@renderer/store/use-settings";
 
 export function AssetCard({
   result,
@@ -14,6 +15,7 @@ export function AssetCard({
   query?: string;
 }): React.JSX.Element {
   const { installedFiles } = useInstalledFiles();
+  const { settings } = useSettings();
 
   const allInstalledFilesOfAsset = useMemo(
     () => (installedFiles ?? []).filter((file) => file.assetId === result.id),
@@ -57,7 +59,13 @@ export function AssetCard({
               {result.price}
             </span>
           )}
-          <img src={result.images[0]} alt={result.title} className="h-full w-full object-cover" />
+          <img
+            src={result.images[0]}
+            alt={result.title}
+            className={cn("h-full w-full object-cover bg-black", {
+              "object-contain": !(settings?.cropImagesInAssetCards ?? true)
+            })} /* contain to not cut anything */
+          />
         </figure>
         <div className="card-body">
           <div className="mb-1">
