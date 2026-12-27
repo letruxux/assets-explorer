@@ -1,15 +1,9 @@
 import { Asset } from "@shared/types";
 import { relativeDate } from "@shared/utils";
+import { ReactNode } from "react";
 
-export function Changelog({ asset }: { asset: Asset }): React.JSX.Element {
-  if (asset.changelog.length === 0)
-    return (
-      <>
-        <h2 className="pt-4 pb-2 text-2xl font-bold">Changelog</h2>
-
-        <span className="text-sm text-gray-400">No changelog found</span>
-      </>
-    );
+export function Changelog({ asset }: { asset: Asset }): ReactNode {
+  if (asset.changelog.length === 0) return null;
 
   return (
     <>

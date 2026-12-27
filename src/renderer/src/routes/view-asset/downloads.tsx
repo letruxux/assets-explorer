@@ -1,10 +1,10 @@
 import { Asset, AssetFile } from "@shared/types";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
-import { AlertTriangle, Check, Download, Loader2, Lock, RefreshCw } from "lucide-react";
+import { AlertTriangle, Check, Download, Heart, Loader2, Lock, RefreshCw } from "lucide-react";
 import useResult from "@renderer/hooks/use-result";
 import { useInstalledFiles } from "@renderer/store/use-installed-files";
 
@@ -89,6 +89,7 @@ export function AssetDownloads({ asset }: { asset: Asset }): React.JSX.Element {
     useCallback(async () => await window.api.getDownloads(asset.id), [asset.id]),
     { clearDataOnRefetch: false }
   );
+  const [showDonation, setShowDonation] = useState(() => asset._asset_source === "kenney.nl");
 
   const files = useMemo(() => {
     if (!downloads) return asset.files;
@@ -105,7 +106,31 @@ export function AssetDownloads({ asset }: { asset: Asset }): React.JSX.Element {
     <>
       <h2 className="pt-4 pb-2 text-2xl font-bold">Files</h2>
 
-      {loading ? (
+      {showDonation ? (
+        <div>
+          <div className="overflow-x-auto rounded-box border border-accent/30 bg-accent/10 p-4">
+            <h3 className="mb-2 w-full flex items-center">
+              <span className="font-bold text-xl">Consider a donation</span>
+              <div className="grow"></div>
+              <img src="https://kenney.nl/data/img/logo.svg" className="h-6" />
+            </h3>
+            <p className="mb-3">
+              The game assets you're about to download are available for free, thanks to the
+              generosity of our amazing community. If you'd like to support and help keep them free
+              for everyone, consider making a small donation!
+            </p>
+            <div className="grid grid-cols-2 gap-x-1">
+              <a className="btn btn-primary group" href="https://kenney.nl/donate" target="_blank">
+                <Heart className="fill-red-500 text-red-500 size-4 group-hover:scale-110 group-hover:rotate-5 scale-100 transition-transform" />{" "}
+                Donate
+              </a>
+              <button className="btn btn-ghost" onClick={() => setShowDonation(false)}>
+                Continue without donating...
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : loading ? (
         <div className="flex items-center gap-x-2 text-sm text-gray-400">
           <Loader2 className="animate-spin" /> Resolving download links...
         </div>
